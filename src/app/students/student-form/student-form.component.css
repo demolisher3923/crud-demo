@@ -25,6 +25,13 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+.student-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
 .form-group {
   margin-bottom: 18px;
 }
@@ -62,6 +69,10 @@
   border-color: #2563eb;
   outline: none;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.validation-message {
+  color: #b91c1c;
 }
 
 .form-group textarea {

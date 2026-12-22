@@ -7,48 +7,105 @@
     Back to students
   </button>
 
-  <form *ngIf="!loading && !errorMessage" #studentForm="ngForm" (ngSubmit)="onSubmit(studentForm)">
+  <form *ngIf="!loading && !errorMessage" #studentForm="ngForm" (ngSubmit)="onSubmit(studentForm)" novalidate>
+    <fieldset class="student-fields" [disabled]="requiresActivation && !student.isActive">
     <div class="form-row">
       <div class="form-group">
         <label for="firstName">First Name <span class="required">*</span></label>
-        <input type="text" id="firstName" name="firstName" [(ngModel)]="student.firstName" required>
+        <input
+          #firstName="ngModel"
+          type="text"
+          id="firstName"
+          name="firstName"
+          [(ngModel)]="student.firstName"
+          required
+          maxlength="50"
+          pattern=".*\S.*">
+        <p *ngIf="firstName.invalid && (firstName.dirty || firstName.touched)" class="validation-message">
+          <span *ngIf="firstName.errors?.['required']">First name is required.</span>
+          <span *ngIf="firstName.errors?.['maxlength']">First name cannot exceed 50 characters.</span>
+          <span *ngIf="firstName.errors?.['pattern']">Enter a first name with at least one non-space character.</span>
+        </p>
       </div>
       <div class="form-group">
         <label for="lastName">Last Name <span class="required">*</span></label>
-        <input type="text" id="lastName" name="lastName" [(ngModel)]="student.lastName" required>
+        <input
+          #lastName="ngModel"
+          type="text"
+          id="lastName"
+          name="lastName"
+          [(ngModel)]="student.lastName"
+          required
+          maxlength="50"
+          pattern=".*\S.*">
+        <p *ngIf="lastName.invalid && (lastName.dirty || lastName.touched)" class="validation-message">
+          <span *ngIf="lastName.errors?.['required']">Last name is required.</span>
+          <span *ngIf="lastName.errors?.['maxlength']">Last name cannot exceed 50 characters.</span>
+          <span *ngIf="lastName.errors?.['pattern']">Enter a last name with at least one non-space character.</span>
+        </p>
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group">
         <label for="email">Email <span class="required">*</span></label>
-        <input type="email" id="email" name="email" [(ngModel)]="student.email" required>
+        <input
+          #email="ngModel"
+          type="email"
+          id="email"
+          name="email"
+          [(ngModel)]="student.email"
+          required
+          email
+          maxlength="150">
+        <p *ngIf="email.invalid && (email.dirty || email.touched)"  class="validation-message">
+          <span *ngIf="email.errors?.['required']">Email is required.</span>
+          <span *ngIf="email.errors?.['email']">Enter a valid email address.</span>
+          <span *ngIf="email.errors?.['maxlength']">Email cannot exceed 150 characters.</span>
+        </p>
       </div>
       <div class="form-group">
         <label for="gender">Gender <span class="required">*</span></label>
         <div class="radio-group">
-          <label><input type="radio" name="gender" [(ngModel)]="student.gender" value="Male"> Male</label>
-          <label><input type="radio" name="gender" [(ngModel)]="student.gender" value="Female"> Female</label>
-          <label><input type="radio" name="gender" [(ngModel)]="student.gender" value="Other"> Other</label>
+          <label><input #gender="ngModel" type="radio" name="gender" [(ngModel)]="student.gender" value="Male" required> Male</label>
+          <label><input type="radio" name="gender" [(ngModel)]="student.gender" value="Female" required> Female</label>
+          <label><input type="radio" name="gender" [(ngModel)]="student.gender" value="Other" required> Other</label>
         </div>
+        <p *ngIf="gender.invalid && (gender.dirty || gender.touched)" class="validation-message">
+          Please select a gender.
+        </p>
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group">
         <label for="dob">Date of Birth</label>
-        <input type="date" id="dob" name="dob" [(ngModel)]="student.dob">
+        <input #dob="ngModel" type="date" id="dob" name="dob" [(ngModel)]="student.dob" [max]="maxDob">
+        <p *ngIf="dob.errors?.['max'] && (dob.dirty || dob.touched)" class="validation-message">
+          Date of birth cannot be in the future.
+        </p>
       </div>
       <div class="form-group">
         <label for="mobileNo">Mobile No</label>
-        <input type="tel" id="mobileNo" name="mobileNo" [(ngModel)]="student.mobileNo">
+        <input
+          #mobileNo="ngModel"
+          type="tel"
+          id="mobileNo"
+          name="mobileNo"
+          [(ngModel)]="student.mobileNo"
+          maxlength="15"
+          pattern="^\+?[0-9][0-9 ()-]{6,13}$">
+        <p *ngIf="mobileNo.invalid && (mobileNo.dirty || mobileNo.touched)" class="validation-message">
+          <span *ngIf="mobileNo.errors?.['pattern']">Enter a valid phone number (7–15 characters).</span>
+          <span *ngIf="mobileNo.errors?.['maxlength']">Phone number cannot exceed 15 characters.</span>
+        </p>
       </div>
     </div>
 
     <div class="form-row">
       <div class="form-group">
         <label for="department">Department <span class="required">*</span></label>
-        <select id="department" name="department" [(ngModel)]="student.department" required>
+        <select #department="ngModel" id="department" name="department" [(ngModel)]="student.department" required>
           <option value="" disabled>Select Department</option>
           <option value="Computer Science">Computer Science</option>
           <option value="Information Technology">Information Technology</option>
@@ -58,10 +115,13 @@
           <option value="Arts">Arts</option>
           <option value="Science">Science</option>
         </select>
+        <p *ngIf="department.invalid && (department.dirty || department.touched)" class="validation-message">
+          Please select a department.
+        </p>
       </div>
       <div class="form-group">
         <label for="course">Course <span class="required">*</span></label>
-        <select id="course" name="course" [(ngModel)]="student.course" required>
+        <select #course="ngModel" id="course" name="course" [(ngModel)]="student.course" required>
           <option value="" disabled>Select Course</option>
           <option value="B.Tech">B.Tech</option>
           <option value="M.Tech">M.Tech</option>
@@ -70,24 +130,72 @@
           <option value="MBA">MBA</option>
           <option value="PhD">PhD</option>
         </select>
+        <p *ngIf="course.invalid && (course.dirty || course.touched)" class="validation-message">
+          Please select a course.
+        </p>
       </div>
     </div>
+    </fieldset>
 
-    <div class="form-row">
+    <div class="form-row city-status-row">
       <div class="form-group">
         <label for="city">City</label>
-        <input type="text" id="city" name="city" [(ngModel)]="student.city">
+        <input
+          #city="ngModel"
+          type="text"
+          id="city"
+          name="city"
+          [(ngModel)]="student.city"
+          [disabled]="requiresActivation && !student.isActive"
+          maxlength="100"
+          pattern=".*\S.*">
+        <p *ngIf="city.invalid && (city.dirty || city.touched)" class="validation-message">
+          <span *ngIf="city.errors?.['maxlength']">City cannot exceed 100 characters.</span>
+          <span *ngIf="city.errors?.['pattern']">City cannot contain only spaces.</span>
+        </p>
       </div>
-    </div>
-    <div class="form-row full-width">
-      <div class="form-group">
-        <label for="address">Address</label>
-        <textarea id="address" name="address" [(ngModel)]="student.address" rows="3"></textarea>
+
+      <div *ngIf="isEditMode && requiresActivation" class="status-control">
+        <label for="isActive">Status</label>
+        <div>
+          <input
+            #isActive="ngModel"
+            type="checkbox"
+            id="isActive"
+            name="isActive"
+            [(ngModel)]="student.isActive"
+            [required]="requiresActivation">
+          <label for="isActive">Activate student</label>
+        </div>
+        <p *ngIf="!student.isActive" class="validation-message" role="alert">
+          Activate this student before editing or saving their details.
+        </p>
       </div>
     </div>
 
+    <fieldset class="student-fields" [disabled]="requiresActivation && !student.isActive">
+      <div class="form-row full-width">
+      <div class="form-group">
+        <label for="address">Address</label>
+        <textarea
+          #address="ngModel"
+          id="address"
+          name="address"
+          [(ngModel)]="student.address"
+          rows="3"
+          maxlength="500"></textarea>
+        <p *ngIf="address.errors?.['maxlength'] && (address.dirty || address.touched)" class="validation-message">
+          Address cannot exceed 500 characters.
+        </p>
+      </div>
+      </div>
+    </fieldset>
+
     <div class="form-actions">
-      <button type="submit" [ngClass]="isEditMode ? 'btn-edit' : 'btn-add'" [disabled]="saving">
+      <button
+        type="submit"
+        [ngClass]="isEditMode ? 'btn-edit' : 'btn-add'"
+        [disabled]="saving || !studentForm.valid || (requiresActivation && !student.isActive)">
         {{ saving ? 'Saving...' : (isEditMode ? 'Save Changes' : 'Add Student') }}
       </button>
       <button type="button" (click)="cancel()" class="btn-cancel" [disabled]="saving">

@@ -18,7 +18,11 @@ const Toast = Swal.mixin({
   styleUrls: ['./student-form.component.css']
 })
 export class StudentFormComponent implements OnInit {
+  readonly maxDob = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
   isEditMode = false;
+  requiresActivation = false;
   loading = false;
   saving = false;
   errorMessage: string | null = null;
@@ -61,6 +65,7 @@ export class StudentFormComponent implements OnInit {
     this.loading = true;
     this.apiService.getStudent(studentId).subscribe({
       next: (student) => {
+        this.requiresActivation = !student.isActive;
         this.student = {
           ...student,
           dob: student.dob?.slice(0, 10)
@@ -76,7 +81,7 @@ export class StudentFormComponent implements OnInit {
   }
 
   onSubmit(form: NgForm): void {
-    if (!form.valid || this.saving) {
+    if (!form.valid || this.saving || (this.requiresActivation && !this.student.isActive)) {
       return;
     }
 

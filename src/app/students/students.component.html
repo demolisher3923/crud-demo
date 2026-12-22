@@ -24,25 +24,67 @@
   <div *ngIf="!loading" class="student-list">
     <div *ngIf="error" class="error">{{ error }}</div>
 
-    <div *ngIf="students.length > 0" class="student-table-wrapper">
+    <div *ngIf="students.length > 0" class="table-controls">
+      <label class="search-control">
+        <input
+          type="search"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onSearchChange()"
+          placeholder="search" />
+      </label>
+    </div>
+
+    <div *ngIf="filteredStudents.length > 0" class="student-table-wrapper">
       <table class="student-table">
         <thead>
           <tr>
             <th>Sr.No</th>
-            <th>First Name</th>
-            <th>Last Name</th>
-            <th>Email</th>
-            <th>Department</th>
-            <th>Course</th>
-            <th>City</th>
-            <th>Gender</th>
-            <th>Status</th>
+            <th [attr.aria-sort]="ariaSort('firstName')">
+              <button type="button" class="sort-button" (click)="sortBy('firstName')">
+                First Name <span>{{ sortColumn === 'firstName' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+              </button>
+            </th>
+            <th [attr.aria-sort]="ariaSort('lastName')">
+              <button type="button" class="sort-button" (click)="sortBy('lastName')">
+                Last Name <span>{{ sortColumn === 'lastName' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+              </button>
+            </th>
+            <th [attr.aria-sort]="ariaSort('email')">
+              <button type="button" class="sort-button" (click)="sortBy('email')">
+                Email <span>{{ sortColumn === 'email' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+              </button>
+            </th>
+            <th [attr.aria-sort]="ariaSort('department')">
+              <button type="button" class="sort-button" (click)="sortBy('department')">
+                Department <span>{{ sortColumn === 'department' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+              </button>
+            </th>
+            <th [attr.aria-sort]="ariaSort('course')">
+              <button type="button" class="sort-button" (click)="sortBy('course')">
+                Course <span>{{ sortColumn === 'course' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+              </button>
+            </th>
+            <th [attr.aria-sort]="ariaSort('city')">
+              <button type="button" class="sort-button" (click)="sortBy('city')">
+                City <span>{{ sortColumn === 'city' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+              </button>
+            </th>
+            <th [attr.aria-sort]="ariaSort('gender')">
+              <button type="button" class="sort-button" (click)="sortBy('gender')">
+                Gender <span>{{ sortColumn === 'gender' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+              </button>
+            </th>
+            <th [attr.aria-sort]="ariaSort('isActive')">
+              <button type="button" class="sort-button" (click)="sortBy('isActive')">
+                Status <span>{{ sortColumn === 'isActive' ? (sortDirection === 'asc' ? '↑' : '↓') : '↕' }}</span>
+              </button>
+            </th>
             <th>Actions</th>
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let student of students; let i = index">
-            <td>{{ i + 1 }}</td>
+          <tr *ngFor="let student of pageStudents; let i = index">
+            <td>{{ (currentPage - 1) * pageSize + i + 1 }}</td>
             <td>{{ student.firstName }}</td>
             <td>{{ student.lastName }}</td>
             <td>{{ student.email }}</td>
@@ -64,8 +106,54 @@
       </table>
     </div>
 
-    <div *ngIf="students.length === 0" class="no-data">
-      No students found.
+    <div *ngIf="filteredStudents.length === 0" class="no-data">
+      {{ students.length === 0 ? 'No records found.' : 'No records found matching your search.' }}
+    </div>
+
+    <div *ngIf="filteredStudents.length > 0" class="pagination">
+      <div class="pagination-info">
+        <label class="page-size-control">
+          <span>Rows per page</span>
+          <select [(ngModel)]="pageSize" (ngModelChange)="onPageSizeChange()">
+            <option [ngValue]="5">5</option>
+            <option [ngValue]="10">10</option>
+            <option [ngValue]="25">25</option>
+            <option [ngValue]="50">50</option>
+          </select>
+        </label>
+        <span>Showing {{ firstItemNumber }}–{{ lastItemNumber }} of {{ filteredStudents.length }}</span>
+      </div>
+
+      <nav class="pagination-actions" aria-label="Student list pages">
+        <button
+          type="button"
+          class="page-button"
+          aria-label="Previous page"
+          title="Previous page"
+          [disabled]="currentPage === 1"
+          (click)="goToPage(currentPage - 1)">
+          ‹
+        </button>
+        <button
+          *ngFor="let page of pageNumbers"
+          type="button"
+          class="page-button"
+          [class.active-page]="currentPage === page"
+          [attr.aria-current]="currentPage === page ? 'page' : null"
+          [attr.aria-label]="'Page ' + page"
+          (click)="goToPage(page)">
+          {{ page }}
+        </button>
+        <button
+          type="button"
+          class="page-button"
+          aria-label="Next page"
+          title="Next page"
+          [disabled]="currentPage === totalPages"
+          (click)="goToPage(currentPage + 1)">
+          ›
+        </button>
+      </nav>
     </div>
   </div>
 
