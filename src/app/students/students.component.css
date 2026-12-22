@@ -1,0 +1,166 @@
+.container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 8px;
+  color: #0f172a;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-actions h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.btn-primary,
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn-primary:hover,
+.btn-action:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary:focus-visible,
+.btn-action:focus-visible {
+  outline: 3px solid rgba(37, 99, 235, 0.3);
+  outline-offset: 2px;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.loading, .error, .no-data {
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.loading {
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+.error {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.student-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.student-table {
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+}
+
+.student-table th,
+.student-table td {
+  padding: 12px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.student-table th {
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.student-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.student-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.actions-cell {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-action {
+  min-height: 32px;
+  padding: 6px 10px;
+}
+
+.btn-action.edit {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.btn-action.edit:hover {
+  background: #bfdbfe;
+}
+
+.btn-action.delete {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.btn-action.delete:hover {
+  background: #fecaca;
+}
+
+.no-data {
+  margin-top: 16px;
+  background: #fff;
+  color: #64748b;
+  text-align: center;
+}
+
+span.active {
+  color: #15803d;
+  font-weight: 600;
+}
+
+span.inactive {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .header-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
