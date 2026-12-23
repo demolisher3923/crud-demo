@@ -17,6 +17,26 @@
   font-size: 1.5rem;
 }
 
+.main-nav {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.main-nav a {
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.4rem;
+  color: #e2e8f0;
+  text-decoration: none;
+}
+
+.main-nav a.active,
+.main-nav a:hover {
+  color: #fff;
+  background: #334155;
+}
+
 .content {
   flex: 1;
   padding: 20px;

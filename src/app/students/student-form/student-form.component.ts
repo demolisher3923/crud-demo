@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ApiService, Student } from '../../services/api.service';
+import { ApiService, DepartmentLookup, CourseLookup, Student } from '../../services/api.service';
 import { NgForm } from '@angular/forms';
 import Swal from 'sweetalert2';
 
@@ -25,6 +25,8 @@ export class StudentFormComponent implements OnInit {
   requiresActivation = false;
   loading = false;
   saving = false;
+  departments: DepartmentLookup[] = [];
+  courses: CourseLookup[] = [];
   errorMessage: string | null = null;
   student: Student = {
     studentId: 0,
@@ -34,7 +36,9 @@ export class StudentFormComponent implements OnInit {
     dob: undefined,
     mobileNo: undefined,
     email: '',
+    departmentId: null,
     department: undefined,
+    courseId: null,
     course: undefined,
     city: undefined,
     address: undefined,
@@ -51,31 +55,78 @@ export class StudentFormComponent implements OnInit {
 
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
-    if (idParam === null) {
-      return;
+    let studentId: number | null = null;
+    if (idParam !== null) {
+      studentId = Number(idParam);
+      if (!Number.isInteger(studentId) || studentId <= 0) {
+        this.errorMessage = 'Invalid student ID.';
+        return;
+      }
+      this.isEditMode = true;
     }
 
-    const studentId = Number(idParam);
-    if (!Number.isInteger(studentId) || studentId <= 0) {
-      this.errorMessage = 'Invalid student ID.';
-      return;
-    }
-
-    this.isEditMode = true;
     this.loading = true;
-    this.apiService.getStudent(studentId).subscribe({
-      next: (student) => {
-        this.requiresActivation = !student.isActive;
-        this.student = {
-          ...student,
-          dob: student.dob?.slice(0, 10)
-        };
-        this.loading = false;
+    this.apiService.getDepartments().subscribe({
+      next: (departments) => {
+        this.departments = departments;
+        if (studentId === null) {
+          this.loading = false;
+          return;
+        }
+
+        this.apiService.getStudent(studentId).subscribe({
+          next: (student) => {
+            this.requiresActivation = !student.isActive;
+            this.student = {
+              ...student,
+              dob: student.dob?.slice(0, 10)
+            };
+            if (student.departmentId === null) {
+              this.loading = false;
+              return;
+            }
+
+            this.apiService.getCoursesByDepartment(student.departmentId).subscribe({
+              next: (courses) => {
+                this.courses = courses;
+                this.loading = false;
+              },
+              error: (err: unknown) => {
+                console.error('Error loading courses:', err);
+                this.errorMessage = 'Unable to load courses for this department.';
+                this.loading = false;
+              }
+            });
+          },
+          error: (err: unknown) => {
+            console.error('Error loading student:', err);
+            this.errorMessage = 'Unable to load this student.';
+            this.loading = false;
+          }
+        });
       },
       error: (err: unknown) => {
-        console.error('Error loading student:', err);
-        this.errorMessage = 'Unable to load this student.';
+        console.error('Error loading departments:', err);
+        this.errorMessage = 'Unable to load departments.';
         this.loading = false;
+      }
+    });
+  }
+
+  onDepartmentChange(departmentId: number | null): void {
+    this.student.courseId = null;
+    this.courses = [];
+    if (departmentId === null) {
+      return;
+    }
+
+    this.apiService.getCoursesByDepartment(departmentId).subscribe({
+      next: (courses) => {
+        this.courses = courses;
+      },
+      error: (err: unknown) => {
+        console.error('Error loading courses:', err);
+        this.errorMessage = 'Unable to load courses for this department.';
       }
     });
   }
@@ -91,10 +142,10 @@ export class StudentFormComponent implements OnInit {
       : this.apiService.addStudent(this.student);
 
     saveRequest.subscribe({
-      next: () => {
+      next: (response) => {
         void Toast.fire({
           icon: 'success',
-          title: this.isEditMode ? 'Student updated successfully' : 'Student created successfully'
+          title: response.message
         });
         this.router.navigate(['/students']);
       },

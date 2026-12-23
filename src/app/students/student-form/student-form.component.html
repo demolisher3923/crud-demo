@@ -105,15 +105,15 @@
     <div class="form-row">
       <div class="form-group">
         <label for="department">Department <span class="required">*</span></label>
-        <select #department="ngModel" id="department" name="department" [(ngModel)]="student.department" required>
-          <option value="" disabled>Select Department</option>
-          <option value="Computer Science">Computer Science</option>
-          <option value="Information Technology">Information Technology</option>
-          <option value="Electronics">Electronics</option>
-          <option value="Mechanical">Mechanical</option>
-          <option value="Civil">Civil</option>
-          <option value="Arts">Arts</option>
-          <option value="Science">Science</option>
+        <select
+          #department="ngModel"
+          id="department"
+          name="department"
+          [(ngModel)]="student.departmentId"
+          (ngModelChange)="onDepartmentChange($event)"
+          required>
+          <option [ngValue]="null" disabled>Select Department</option>
+          <option *ngFor="let item of departments" [ngValue]="item.departmentId">{{ item.name }}</option>
         </select>
         <p *ngIf="department.invalid && (department.dirty || department.touched)" class="validation-message">
           Please select a department.
@@ -121,14 +121,9 @@
       </div>
       <div class="form-group">
         <label for="course">Course <span class="required">*</span></label>
-        <select #course="ngModel" id="course" name="course" [(ngModel)]="student.course" required>
-          <option value="" disabled>Select Course</option>
-          <option value="B.Tech">B.Tech</option>
-          <option value="M.Tech">M.Tech</option>
-          <option value="BCA">BCA</option>
-          <option value="MCA">MCA</option>
-          <option value="MBA">MBA</option>
-          <option value="PhD">PhD</option>
+        <select #course="ngModel" id="course" name="course" [(ngModel)]="student.courseId" required>
+          <option [ngValue]="null" disabled>Select Course</option>
+          <option *ngFor="let item of courses" [ngValue]="item.courseId">{{ item.name }}</option>
         </select>
         <p *ngIf="course.invalid && (course.dirty || course.touched)" class="validation-message">
           Please select a course.

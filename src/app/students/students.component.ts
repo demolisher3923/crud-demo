@@ -180,6 +180,16 @@ export class StudentsComponent implements OnInit {
   }
 
   deleteStudent(id: number): void {
+    const student = this.students.find((item) => item.studentId === id);
+    if (student && !student.isActive) {
+      void Swal.fire({
+        icon: 'info',
+        title: 'Student already inactive',
+        text: 'This student is already inactive and cannot be deleted again.'
+      });
+      return;
+    }
+
     void Swal.fire({
       title: 'Delete this student?',
       text: 'This action cannot be undone.',
@@ -194,8 +204,8 @@ export class StudentsComponent implements OnInit {
       }
 
       this.apiService.deleteStudent(id).subscribe({
-        next: () => {
-          void Toast.fire({ icon: 'success', title: 'Student deleted successfully' });
+        next: (response) => {
+          void Toast.fire({ icon: 'success', title: response.message });
           this.loadStudents();
         },
         error: (err) => {

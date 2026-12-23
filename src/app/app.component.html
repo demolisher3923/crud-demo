@@ -1,6 +1,10 @@
 <div class="main-layout">
   <header class="app-header">
     <h1>Student Management System</h1>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a routerLink="/students" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Students</a>
+      <a routerLink="/manage-catalog" routerLinkActive="active">Departments &amp; Courses</a>
+    </nav>
   </header>
 
   <main class="content">

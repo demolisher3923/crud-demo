@@ -1,0 +1,118 @@
+<section class="catalog-page">
+  <h2>Manage Departments and Courses</h2>
+  <p *ngIf="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>
+  <p *ngIf="loading" class="loading-message">Loading catalog...</p>
+
+  <div *ngIf="!loading" class="catalog-grid">
+    <section class="catalog-card" aria-labelledby="departments-heading">
+      <h3 id="departments-heading">Departments</h3>
+      <form (ngSubmit)="saveDepartment()">
+        <label for="departmentName">Department name</label>
+        <div class="form-actions">
+          <input
+            id="departmentName"
+            name="departmentName"
+            [(ngModel)]="departmentName"
+            maxlength="100"
+            required>
+          <button type="submit" [disabled]="departmentSaving">
+            {{ editingDepartmentId === null ? 'Add' : 'Save' }}
+          </button>
+          <button
+            *ngIf="editingDepartmentId !== null"
+            type="button"
+            class="secondary-button"
+            (click)="cancelDepartmentEdit()">
+            Cancel
+          </button>
+        </div>
+      </form>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let department of departments">
+              <td>{{ department.name }}</td>
+              <td>{{ department.isActive ? 'Active' : 'Inactive' }}</td>
+              <td class="row-actions">
+                <ng-container *ngIf="department.isActive; else inactiveDepartment">
+                  <button type="button" class="text-button" (click)="editDepartment(department)">Edit</button>
+                  <button type="button" class="text-button danger" (click)="deleteDepartment(department)">Deactivate</button>
+                </ng-container>
+                <ng-template #inactiveDepartment>Unavailable</ng-template>
+              </td>
+            </tr>
+            <tr *ngIf="departments.length === 0">
+              <td colspan="3" class="empty-state">No departments yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="catalog-card" aria-labelledby="courses-heading">
+      <h3 id="courses-heading">Courses</h3>
+      <form (ngSubmit)="saveCourse()">
+        <label for="courseDepartment">Department</label>
+        <select
+          id="courseDepartment"
+          name="courseDepartment"
+          [(ngModel)]="courseDepartmentId"
+          required>
+          <option [ngValue]="null" disabled>Select department</option>
+          <option *ngFor="let department of activeDepartments" [ngValue]="department.departmentId">
+            {{ department.name }}
+          </option>
+        </select>
+
+        <label for="courseName">Course name</label>
+        <div class="form-actions">
+          <input
+            id="courseName"
+            name="courseName"
+            [(ngModel)]="courseName"
+            maxlength="100"
+            required>
+          <button type="submit" [disabled]="courseSaving">
+            {{ editingCourseId === null ? 'Add' : 'Save' }}
+          </button>
+          <button
+            *ngIf="editingCourseId !== null"
+            type="button"
+            class="secondary-button"
+            (click)="cancelCourseEdit()">
+            Cancel
+          </button>
+        </div>
+      </form>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Department</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let course of courses">
+              <td>{{ course.name }}</td>
+              <td>{{ course.departmentName }}</td>
+              <td>{{ course.isActive ? 'Active' : 'Inactive' }}</td>
+              <td class="row-actions">
+                <ng-container *ngIf="course.isActive; else inactiveCourse">
+                  <button type="button" class="text-button" (click)="editCourse(course)">Edit</button>
+                  <button type="button" class="text-button danger" (click)="deleteCourse(course)">Deactivate</button>
+                </ng-container>
+                <ng-template #inactiveCourse>Unavailable</ng-template>
+              </td>
+            </tr>
+            <tr *ngIf="courses.length === 0">
+              <td colspan="4" class="empty-state">No courses yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>

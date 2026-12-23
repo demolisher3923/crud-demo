@@ -7,12 +7,14 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { StudentsComponent } from './students/students.component';
 import { StudentFormComponent } from './students/student-form/student-form.component';
+import { CatalogManagementComponent } from './catalog-management/catalog-management.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     StudentsComponent,
-    StudentFormComponent
+    StudentFormComponent,
+    CatalogManagementComponent
   ],
   imports: [
     BrowserModule,
